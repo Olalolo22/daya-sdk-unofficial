@@ -137,7 +137,7 @@ app.post('/webhooks/daya', express.raw({ type: 'application/json' }), async (req
 });
 ```
 
-**About replays:** Daya signs the webhook body but not a separate timestamp, so a copied delivery would still pass the signature check if someone sent it again. Passing `isDuplicate` makes each event ID count only once. You can also set `maxAgeSeconds` to reject old events, since the `timestamp` field is inside the signed body.
+**About duplicates:** Daya retries failed deliveries (up to ten attempts within 24 hours) and recommends using the event `id` to skip ones you've already handled. Passing `isDuplicate` does that for you. Since the signature covers only the body, you can also set `maxAgeSeconds` to reject old events. The `timestamp` field sits inside the signed body, so keep it above 24 hours to allow for Daya's retries.
 
 ### Sandbox testing
 

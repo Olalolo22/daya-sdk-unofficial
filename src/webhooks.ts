@@ -33,15 +33,15 @@ export function verifySignature(
 
 export interface ConstructEventOptions {
   /**
-   * Daya signs only the body (no timestamp), so a captured delivery can be replayed.
-   * Pass a function that records event IDs and returns true if this ID was seen before;
-   * duplicates then throw instead of being processed twice.
+   * Daya retries deliveries and recommends deduplicating on the event `id`. Pass a function
+   * that records event IDs and returns true if this ID was seen before; duplicates then throw
+   * instead of being processed twice.
    */
   isDuplicate?: (eventId: string) => boolean | Promise<boolean>;
   /**
    * Optionally reject events whose `timestamp` field is older than this many seconds.
    * The timestamp sits inside the signed body, so it can't be changed without breaking
-   * the signature. Off by default because Daya's retry window isn't documented.
+   * the signature. Off by default. Daya retries for up to 24 hours, so use more than 86400.
    */
   maxAgeSeconds?: number;
   /** For tests. */

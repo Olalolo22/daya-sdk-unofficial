@@ -9,8 +9,9 @@ systems. It's only what the public docs say. Shared in case it's useful.
    doesn't seem to be fully self-serve.
 
 2. **Temporary NGN account amounts: kobo or naira?** `amount` on a temporary NGN virtual account
-   is an integer, but the Funding Accounts page doesn't say what unit it's in. For money, that's
-   worth spelling out.
+   is an integer, and neither the Funding Accounts page nor the Create Funding Account reference
+   says what unit it's in. The request example sends `50000`, but the response example returns
+   `"50000.50"`, which has kobo in it. For money, the unit is worth spelling out.
 
 3. **Chain lists don't match.** The settlement chain options in the API file are APTOS, BASE, BSC,
    CELO, ETHEREUM, POLYGON, SOLANA and TRON. The Supported Chains page also lists SUI, TEMPO and
@@ -25,10 +26,10 @@ systems. It's only what the public docs say. Shared in case it's useful.
    generators give methods auto-made names. Also, `llms.txt` only points to API files for Coins and
    Stocks, while the Response Formats page links the Business one, so it's easy to miss.
 
-6. **Webhook replays.** The signature covers only the body, with no signed timestamp header, so a
-   copied delivery passes the check if it's sent again. Signing a timestamp too, or telling
-   integrators to ignore event IDs they've already seen, would close that. This SDK does the
-   second one.
+6. **Webhook signature scope (minor).** The signature covers only the body, with no signed
+   timestamp header. The Webhooks Overview already tells integrators to deduplicate on the event
+   `id`, which handles exact replays, and this SDK builds that in. Signing a timestamp as well
+   would let receivers reject stale deliveries without keeping a record of every event ID.
 
 7. **Header spelling (minor).** The API key header appears as `X-Api-Key`, `X-API-Key` and
    `X-API-KEY` on different pages. HTTP doesn't care about case, but one spelling would read

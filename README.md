@@ -234,3 +234,5 @@ The tests check that every SDK method and every MCP tool calls the right endpoin
 ## License
 
 MIT. "Daya" is a trademark of its owner; this project is not endorsed by Daya.
+
+[![M8ven Score](https://m8ven.ai/badge/mcp/olalolo22-daya-sdk-unofficial-qad664?v=633ac227021871fe4e3f8b7000d80b3f)](https://m8ven.ai/mcp/olalolo22-daya-sdk-unofficial-qad664?s=readme)

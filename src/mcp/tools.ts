@@ -15,6 +15,13 @@ export interface ToolDef {
   inputSchema: JsonSchema;
   /** Write tools are hidden unless DAYA_MCP_ALLOW_WRITES=true. */
   write: boolean;
+  /** MCP tool hints, declared per tool so clients (and directories) can read them. */
+  annotations: {
+    readOnlyHint: boolean;
+    destructiveHint: boolean;
+    idempotentHint: boolean;
+    openWorldHint: boolean;
+  };
   /** Needs no API key (runs locally or hits a public endpoint). */
   local?: boolean;
   handler: (args: Record<string, unknown>, ctx: ToolContext) => Promise<unknown>;
@@ -72,6 +79,7 @@ export const TOOLS: ToolDef[] = [
       ['to', 'side'],
     ),
     write: false,
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     handler: (a, ctx) => ctx.getClient().rates.get({ to: a['to'] as 'USDC', side: a['side'] as 'BUY' }),
   },
   {
@@ -90,6 +98,7 @@ export const TOOLS: ToolDef[] = [
       ['source_currency', 'destination_currency', 'source_amount', 'chain'],
     ),
     write: false,
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     handler: (a, ctx) => {
       const params = pick(a, ['source_currency', 'destination_currency', 'source_amount', 'chain']) as never;
       if (a['developer_fee_percentage']) {
@@ -104,6 +113,7 @@ export const TOOLS: ToolDef[] = [
     description: 'Show the fee schedule for this Daya account. Percentage fields are percent values, not basis points.',
     inputSchema: obj({}),
     write: false,
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     handler: (_a, ctx) => ctx.getClient().fees.get(),
   },
   {
@@ -112,6 +122,7 @@ export const TOOLS: ToolDef[] = [
     description: 'Live list of chains and tokens Daya supports, with whether deposits and withdrawals are enabled.',
     inputSchema: obj({}),
     write: false,
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     local: true,
     handler: (_a, ctx) => ctx.getClient().chains.list(),
   },
@@ -121,6 +132,7 @@ export const TOOLS: ToolDef[] = [
     description: 'List banks and their codes. Use search to filter by name, e.g. "access" or "opay".',
     inputSchema: obj({ search: str('Optional case-insensitive name filter.') }),
     write: false,
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     handler: async (a, ctx) => {
       const { data } = await ctx.getClient().banks.list();
       const q = typeof a['search'] === 'string' ? a['search'].toLowerCase() : '';
@@ -139,6 +151,7 @@ export const TOOLS: ToolDef[] = [
       ['account_number', 'bank_code'],
     ),
     write: false,
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     handler: (a, ctx) =>
       ctx.getClient().banks.resolve({ account_number: a['account_number'] as string, bank_code: a['bank_code'] as string }),
   },
@@ -148,6 +161,7 @@ export const TOOLS: ToolDef[] = [
     description: 'List customers on this Daya account.',
     inputSchema: obj({ ...page }),
     write: false,
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     handler: (a, ctx) => ctx.getClient().customers.list(pick(a, ['page', 'limit'])),
   },
   {
@@ -159,6 +173,7 @@ export const TOOLS: ToolDef[] = [
       ['customer_id'],
     ),
     write: false,
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     handler: async (a, ctx) => {
       const client = ctx.getClient();
       const id = a['customer_id'] as string;
@@ -174,6 +189,7 @@ export const TOOLS: ToolDef[] = [
     description: 'List NGN virtual accounts and stablecoin deposit addresses.',
     inputSchema: obj({ ...page }),
     write: false,
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     handler: (a, ctx) => ctx.getClient().fundingAccounts.list(pick(a, ['page', 'limit'])),
   },
   {
@@ -182,6 +198,7 @@ export const TOOLS: ToolDef[] = [
     description: 'Get one funding account with its payment instructions (bank details or deposit address).',
     inputSchema: obj({ id: str('Funding account ID.') }, ['id']),
     write: false,
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     handler: (a, ctx) => ctx.getClient().fundingAccounts.get(a['id'] as string),
   },
   {
@@ -199,6 +216,7 @@ export const TOOLS: ToolDef[] = [
       payment_reference: str('Exact NGN payment reference.'),
     }),
     write: false,
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     handler: (a, ctx) =>
       ctx.getClient().deposits.list(pick(a, ['page', 'limit', 'type', 'status', 'from', 'to', 'payment_reference'])),
   },
@@ -208,6 +226,7 @@ export const TOOLS: ToolDef[] = [
     description: 'Get one deposit, including fees, sender and refund details.',
     inputSchema: obj({ id: str('Deposit ID.') }, ['id']),
     write: false,
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     handler: (a, ctx) => ctx.getClient().deposits.get(a['id'] as string),
   },
   {
@@ -220,6 +239,7 @@ export const TOOLS: ToolDef[] = [
       currency: str('Currency filter.', { enum: ['NGN', 'USD', 'SOL', 'BNB'] }),
     }),
     write: false,
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     handler: (a, ctx) => ctx.getClient().transfers.list(pick(a, ['page', 'limit', 'status', 'currency'])),
   },
   {
@@ -228,6 +248,7 @@ export const TOOLS: ToolDef[] = [
     description: 'Get one transfer and its current status.',
     inputSchema: obj({ id: str('Transfer ID.') }, ['id']),
     write: false,
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     handler: (a, ctx) => ctx.getClient().transfers.get(a['id'] as string),
   },
   {
@@ -236,6 +257,7 @@ export const TOOLS: ToolDef[] = [
     description: 'List saved payout recipients.',
     inputSchema: obj({ ...page }),
     write: false,
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     handler: (a, ctx) => ctx.getClient().recipients.list(pick(a, ['page', 'limit'])),
   },
   {
@@ -244,6 +266,7 @@ export const TOOLS: ToolDef[] = [
     description: 'Show collection and withdrawal balances (USD, NGN, SOL, BNB).',
     inputSchema: obj({}),
     write: false,
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     handler: (_a, ctx) => ctx.getClient().merchant.balance(),
   },
   {
@@ -252,6 +275,7 @@ export const TOOLS: ToolDef[] = [
     description: 'List on-chain withdrawals from the merchant balance.',
     inputSchema: obj({ ...page }),
     write: false,
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     handler: (a, ctx) => ctx.getClient().merchant.listWithdrawals(pick(a, ['page', 'limit'])),
   },
   {
@@ -260,6 +284,7 @@ export const TOOLS: ToolDef[] = [
     description: 'List USD and EUR virtual bank accounts issued to customers.',
     inputSchema: obj({ ...page }),
     write: false,
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     handler: (a, ctx) => ctx.getClient().virtualAccounts.list(pick(a, ['page', 'limit'])),
   },
   {
@@ -275,6 +300,7 @@ export const TOOLS: ToolDef[] = [
       ['raw_body', 'signature'],
     ),
     write: false,
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     local: true,
     handler: async (a, ctx) => {
       if (!ctx.webhookSecret) throw new Error('Set DAYA_WEBHOOK_SECRET to use this tool.');
@@ -301,6 +327,7 @@ export const TOOLS: ToolDef[] = [
       ['email'],
     ),
     write: true,
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
     handler: (a, ctx) => ctx.getClient().customers.create(pick(a, ['email', 'first_name', 'last_name']) as never),
   },
   {
@@ -332,6 +359,7 @@ export const TOOLS: ToolDef[] = [
       ['customer_id', 'type', 'rail', 'settlement_type'],
     ),
     write: true,
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
     handler: (a, ctx) =>
       withKey(a, (idempotencyKey) => {
         const settlement: Record<string, unknown> = { type: a['settlement_type'] };
@@ -373,6 +401,7 @@ export const TOOLS: ToolDef[] = [
       ['amount', 'currency', 'reference'],
     ),
     write: true,
+    annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true },
     handler: (a, ctx) =>
       withKey(a, (idempotencyKey) => {
         const params: Record<string, unknown> = pick(a, ['amount', 'currency', 'reference', 'recipient_id', 'memo']);
@@ -418,6 +447,7 @@ export const TOOLS: ToolDef[] = [
       },
     ),
     write: true,
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
     handler: (a, ctx) =>
       withKey(a, (idempotencyKey) =>
         ctx.getClient().sandbox.createDeposit(

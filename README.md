@@ -9,7 +9,7 @@ It has two parts:
 
 > **Unofficial and community-built.** I'm not affiliated with Daya. I built this from Daya's public docs and the API file they publish. MIT licensed, and happy to rename or hand it over if the Daya team prefers.
 
-> **Status: not yet tested against Daya's live sandbox.** I don't have sandbox keys yet. Everything is checked with 93 automated tests that use fake Daya responses built from the docs. Treat it as a strong first draft until it has run against the real sandbox.
+> **Status: not yet tested against Daya's live sandbox.** I don't have sandbox keys yet. Everything is checked with 119 automated tests that use fake Daya responses built from the docs. Treat it as a strong first draft until it has run against the real sandbox.
 
 ---
 
@@ -229,7 +229,7 @@ npm install
 npm test        # builds, then runs the test suite
 ```
 
-The tests check that every method calls the right endpoint (against Daya's published API file), that retries reuse idempotency keys, that writes without a key are never retried, that webhook signatures match Daya's documented recipe, and that the MCP server speaks the protocol correctly over stdio.
+The tests check that every SDK method and every MCP tool calls the right endpoint (against Daya's published API file), that retries reuse idempotency keys, that writes without a key are never retried, that webhook signatures match Daya's documented recipe, and that the MCP server speaks the protocol correctly over stdio.
 
 ## License
 

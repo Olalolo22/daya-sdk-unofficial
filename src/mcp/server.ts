@@ -143,13 +143,7 @@ export class DayaMcpServer {
             title: t.title,
             description: t.description,
             inputSchema: t.inputSchema,
-            annotations: {
-              title: t.title,
-              readOnlyHint: !t.write,
-              destructiveHint: t.write && t.name !== 'daya_simulate_sandbox_deposit',
-              idempotentHint: !t.write,
-              openWorldHint: !t.local || t.name === 'daya_list_supported_chains',
-            },
+            annotations: { title: t.title, ...t.annotations },
           })),
         };
       case 'tools/call':
